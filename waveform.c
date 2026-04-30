@@ -1,44 +1,28 @@
-/* waveform.c
- * -----------------------------------------------------------------------
- * Analysis functions for power quality waveform data.
- * Every function receives a pointer to the sample array and uses either
- * pointer arithmetic (p++) or a function-pointer accessor so that the
- * same generic code works for Phase A, B, or C without duplication.
- * ----------------------------------------------------------------------- */
+
 
 #include "waveform.h"
 
-#include <math.h>    /* sqrt, fabs */
-#include <float.h>   /* DBL_MAX    */
+#include <math.h>
+#include <float.h>
 
-/* -----------------------------------------------------------------------
- * Voltage accessor callbacks
- * These tiny functions let the generic analysis functions work on any
- * phase without knowing which field they are reading.
- * ----------------------------------------------------------------------- */
-double get_phase_A(const WaveformSample *s) { return s->phase_A_voltage; }
+
+double get_phase_A(const WaveformSample *s) { return s->phase_A_voltage; } /* Go to CSV file and and pull this values from the pioner */
 double get_phase_B(const WaveformSample *s) { return s->phase_B_voltage; }
 double get_phase_C(const WaveformSample *s) { return s->phase_C_voltage; }
 
+/* creating a first pointer ++ moves it a step by step along the rows and another pointer at the bottom to know where to stop */
 
-/* -----------------------------------------------------------------------
- * compute_rms
- * RMS = sqrt( (1/N) * sum( v[i]^2 ) )
- *
- * Uses pointer arithmetic: the loop variable p walks from samples[0] to
- * samples[n-1] without ever using an integer index after the first step.
- * ----------------------------------------------------------------------- */
 double compute_rms(const WaveformSample *samples, int n,
-                   double (*get_voltage)(const WaveformSample *))
+                   double (*get_voltage)(const WaveformSample *)) /* Taking the value from the first row */
 {
     double sum_sq = 0.0;
-    const WaveformSample *p = samples;          /* pointer to first sample  */
-    const WaveformSample *end = samples + n;    /* one past last sample     */
+    const WaveformSample *p = samples;          
+    const WaveformSample *end = samples + n;
 
     while (p < end) {
         double v = get_voltage(p);
         sum_sq += v * v;
-        p++;                                    /* pointer arithmetic       */
+        p++;
     }
     return sqrt(sum_sq / (double)n);
 }

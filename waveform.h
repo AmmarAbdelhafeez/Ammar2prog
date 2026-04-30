@@ -2,7 +2,7 @@
 #define WAVEFORM_H
 
 #include <stdint.h>
-
+/* the system values */
 typedef struct {
     double timestamp;
     double phase_A_voltage;
@@ -13,7 +13,7 @@ typedef struct {
     double power_factor;
     double thd_percent;
 } WaveformSample;
-
+/* values for one phase */
 typedef struct {
     double  rms_voltage;
     double  peak_to_peak;
@@ -23,7 +23,7 @@ typedef struct {
     uint8_t status_flags;
     int     compliant;
 } PhaseMetrics;
-
+/*values for the entrie system */
 typedef struct {
     double mean_frequency;
     double min_frequency;
@@ -37,12 +37,12 @@ typedef struct {
     int    total_clipped;
 } SystemMetrics;
 
-#define CLIP_FLAG        (1u << 0)
-#define TOL_FLAG         (1u << 1)
-#define NOMINAL_VOLTAGE  230.0
+#define CLIP_FLAG        (1u << 0) /* switches on if clipping is detected */
+#define TOL_FLAG         (1u << 1) /*wches on if the voltage is out of the tolerance*/
+#define NOMINAL_VOLTAGE  230.0 /* target value in UK + - 10 % */
 #define V_MIN_COMPLIANT  207.0
 #define V_MAX_COMPLIANT  253.0
-#define CLIP_THRESHOLD   324.9
+#define CLIP_THRESHOLD   324.9  /* sensor limit */
 
 double get_phase_A(const WaveformSample *s);
 double get_phase_B(const WaveformSample *s);
